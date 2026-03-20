@@ -1,0 +1,294 @@
+/* iPad 专用样式优化 */
+
+/* ========== iPad 竖屏 (768px-1024px) ========== */
+@media (min-width: 768px) and (max-width: 1024px) and (orientation: portrait) {
+    .container {
+        max-width: 768px;
+        padding: 20px;
+    }
+
+    header h1 {
+        font-size: 36px;
+        margin-bottom: 10px;
+    }
+
+    header p {
+        font-size: 18px;
+    }
+
+    /* 游戏网格优化 - 3 列布局 */
+    .game-grid {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 25px;
+        padding: 20px 0;
+    }
+
+    /* 游戏卡片更大，更容易触摸 */
+    .game-card {
+        padding: 30px 20px;
+        min-height: 220px;
+        border-radius: 20px;
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .game-card:hover {
+        transform: translateY(-8px);
+        box-shadow: 0 12px 24px rgba(0, 0, 0, 0.15);
+    }
+
+    .game-icon {
+        font-size: 64px;
+        margin-bottom: 15px;
+    }
+
+    .game-card h3 {
+        font-size: 24px;
+        margin-bottom: 10px;
+    }
+
+    .game-card p {
+        font-size: 16px;
+        line-height: 1.5;
+    }
+
+    /* 页脚优化 */
+    footer {
+        margin-top: 40px;
+        padding: 20px;
+        font-size: 16px;
+    }
+}
+
+/* ========== iPad 横屏 (768px-1024px) ========== */
+@media (min-width: 768px) and (max-width: 1024px) and (orientation: landscape) {
+    .container {
+        max-width: 1024px;
+        padding: 30px;
+    }
+
+    header h1 {
+        font-size: 42px;
+        margin-bottom: 15px;
+    }
+
+    header p {
+        font-size: 20px;
+    }
+
+    /* 游戏网格优化 - 5 列布局 */
+    .game-grid {
+        grid-template-columns: repeat(5, 1fr);
+        gap: 30px;
+        padding: 30px 0;
+    }
+
+    /* 游戏卡片优化 */
+    .game-card {
+        padding: 25px 15px;
+        min-height: 200px;
+        border-radius: 18px;
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .game-card:hover {
+        transform: translateY(-6px) scale(1.02);
+        box-shadow: 0 10px 20px rgba(0, 0, 0, 0.12);
+    }
+
+    .game-icon {
+        font-size: 56px;
+        margin-bottom: 12px;
+    }
+
+    .game-card h3 {
+        font-size: 20px;
+        margin-bottom: 8px;
+    }
+
+    .game-card p {
+        font-size: 14px;
+        line-height: 1.4;
+    }
+
+    /* 页脚优化 */
+    footer {
+        margin-top: 50px;
+        padding: 25px;
+        font-size: 18px;
+    }
+}
+
+/* ========== iPad Pro (1024px+) ========== */
+@media (min-width: 1025px) {
+    .container {
+        max-width: 1200px;
+        padding: 40px;
+    }
+
+    header h1 {
+        font-size: 48px;
+        margin-bottom: 20px;
+    }
+
+    header p {
+        font-size: 22px;
+    }
+
+    /* 游戏网格优化 - 5-6 列布局 */
+    .game-grid {
+        grid-template-columns: repeat(5, 1fr);
+        gap: 35px;
+        padding: 40px 0;
+    }
+
+    .game-card {
+        padding: 35px 20px;
+        min-height: 240px;
+        border-radius: 22px;
+    }
+
+    .game-card:hover {
+        transform: translateY(-10px) scale(1.03);
+        box-shadow: 0 15px 30px rgba(0, 0, 0, 0.18);
+    }
+
+    .game-icon {
+        font-size: 72px;
+        margin-bottom: 18px;
+    }
+
+    .game-card h3 {
+        font-size: 26px;
+        margin-bottom: 12px;
+    }
+
+    .game-card p {
+        font-size: 17px;
+        line-height: 1.5;
+    }
+
+    footer {
+        margin-top: 60px;
+        padding: 30px;
+        font-size: 20px;
+    }
+}
+
+/* ========== 触控优化 ========== */
+@media (pointer: coarse) {
+    /* 更大的触摸目标 */
+    .game-card {
+        min-height: 220px;
+    }
+
+    .game-link {
+        -webkit-tap-highlight-color: transparent;
+    }
+
+    /* 防止双击缩放 */
+    * {
+        touch-action: manipulation;
+    }
+}
+
+/* ========== 游戏页面通用优化 ========== */
+@media (min-width: 768px) {
+    /* 游戏容器更大 */
+    .game-container,
+    .tetris-container,
+    .snake-container {
+        max-width: 600px;
+        margin: 0 auto;
+    }
+
+    /* Canvas 尺寸优化 */
+    canvas {
+        max-width: 100%;
+        height: auto;
+    }
+
+    /* 按钮更大，易于触摸 */
+    button,
+    .btn {
+        min-height: 50px;
+        min-width: 50px;
+        font-size: 18px;
+        padding: 15px 30px;
+        border-radius: 12px;
+    }
+
+    /* 返回按钮优化 */
+    .back-btn {
+        position: fixed;
+        top: 20px;
+        left: 20px;
+        z-index: 1000;
+        padding: 12px 24px;
+        font-size: 18px;
+        background: rgba(255, 255, 255, 0.95);
+        backdrop-filter: blur(10px);
+        border-radius: 12px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    }
+
+    /* 分数显示更大 */
+    .score,
+    .score-board {
+        font-size: 24px;
+        padding: 15px 25px;
+        min-width: 150px;
+    }
+}
+
+/* ========== 横屏游戏优化 ========== */
+@media (orientation: landscape) and (max-height: 500px) {
+    /* 针对 iPad 横屏时的高度限制优化 */
+    header {
+        padding: 10px 0;
+    }
+
+    header h1 {
+        font-size: 28px;
+    }
+
+    .game-grid {
+        grid-template-columns: repeat(5, 1fr);
+        gap: 15px;
+    }
+
+    .game-card {
+        padding: 15px 10px;
+        min-height: 140px;
+    }
+
+    .game-icon {
+        font-size: 40px;
+    }
+
+    .game-card h3 {
+        font-size: 16px;
+    }
+
+    .game-card p {
+        font-size: 12px;
+        display: none; /* 隐藏描述，节省空间 */
+    }
+}
+
+/* ========== 深色模式支持（可选） ========== */
+@media (prefers-color-scheme: dark) {
+    body {
+        background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+        color: #ffffff;
+    }
+
+    .game-card {
+        background: rgba(255, 255, 255, 0.1);
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .game-card:hover {
+        background: rgba(255, 255, 255, 0.15);
+    }
+}

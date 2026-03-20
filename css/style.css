@@ -1,0 +1,435 @@
+/* 主样式 */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Arial', sans-serif;
+    background: linear-gradient(135deg, #6ecbf5 0%, #c2e9fb 100%);
+    min-height: 100vh;
+    color: #333;
+}
+
+.container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 20px;
+}
+
+header {
+    text-align: center;
+    padding: 30px 0;
+    margin-bottom: 30px;
+}
+
+header h1 {
+    font-size: 2.5rem;
+    color: #ff6b6b;
+    margin-bottom: 10px;
+    text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+}
+
+header p {
+    font-size: 1.2rem;
+    color: #555;
+}
+
+.game-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 25px;
+    margin-bottom: 30px;
+}
+
+.game-link {
+    text-decoration: none;
+    color: inherit;
+    display: block;
+}
+
+.game-card {
+    background: white;
+    border-radius: 15px;
+    padding: 25px;
+    text-align: center;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.game-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+    background: #f8f9fa;
+}
+
+.game-icon {
+    font-size: 4rem;
+    margin-bottom: 15px;
+}
+
+.game-card h3 {
+    font-size: 1.4rem;
+    color: #4a69bd;
+    margin-bottom: 10px;
+}
+
+.game-card p {
+    color: #666;
+    font-size: 1rem;
+    flex-grow: 1;
+    display: flex;
+    align-items: center;
+}
+
+.back-button {
+    position: absolute;
+    top: 20px;
+    left: 20px;
+    padding: 10px 15px;
+    background: #6c757d;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-block;
+}
+
+.back-button:hover {
+    background: #5a6268;
+}
+
+footer {
+    text-align: center;
+    padding: 20px 0;
+    margin-top: 30px;
+    color: #777;
+}
+
+/* 井字棋游戏样式 */
+.tic-tac-toe-board {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 5px;
+    max-width: 400px;
+    margin: 20px auto;
+    width: 100%;
+}
+
+.tic-tac-toe-cell {
+    width: 100px;
+    height: 100px;
+    border: 2px solid #4a69bd;
+    background: #f8f9fa;
+    font-size: 2.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background-color 0.3s;
+}
+
+.tic-tac-toe-cell:hover {
+    background: #e9ecef;
+}
+
+#status {
+    text-align: center;
+    font-size: 1.2rem;
+    margin: 20px 0;
+    color: #4a69bd;
+}
+
+/* 记忆配对游戏样式 */
+.memory-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 15px;
+    max-width: 500px;
+    margin: 20px auto;
+    width: 100%;
+}
+
+.memory-card {
+    aspect-ratio: 1;
+    background: #4a69bd;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2.5rem;
+    cursor: pointer;
+    transition: transform 0.3s;
+}
+
+.memory-card.flipped {
+    background: #f8f9fa;
+}
+
+.memory-card.matched {
+    background: #d4edda;
+    cursor: default;
+}
+
+/* 数字配对游戏样式 */
+.number-pair-container {
+    text-align: center;
+}
+
+.number-display {
+    font-size: 4rem;
+    margin: 20px 0;
+    color: #4a69bd;
+}
+
+.answer-buttons {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 15px;
+    max-width: 400px;
+    margin: 0 auto;
+}
+
+.answer-btn {
+    padding: 20px;
+    font-size: 1.3rem;
+    background: #4a69bd;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+.answer-btn:hover {
+    background: #3a59ad;
+}
+
+.correct {
+    background: #28a745 !important;
+}
+
+.incorrect {
+    background: #dc3545 !important;
+}
+
+/* 颜色识别游戏样式 */
+.color-display {
+    width: 250px;
+    height: 250px;
+    margin: 20px auto;
+    border-radius: 10px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+}
+
+.color-choice-container {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 15px;
+    max-width: 500px;
+    margin: 0 auto;
+}
+
+.color-choice {
+    padding: 20px;
+    border: 2px solid #ddd;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.3s;
+}
+
+.color-choice:hover {
+    transform: scale(1.05);
+}
+
+/* 滑块拼图游戏样式 */
+.sliding-puzzle-container {
+    text-align: center;
+    max-width: 500px;
+    margin: 20px auto;
+}
+
+.puzzle-board {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 5px;
+    width: 350px;
+    height: 350px;
+    margin: 20px auto;
+    background: #f0f0f0;
+    padding: 10px;
+    border-radius: 10px;
+}
+
+.puzzle-piece {
+    background: #4a69bd;
+    border: 2px solid #fff;
+    border-radius: 5px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.8rem;
+    font-weight: bold;
+    color: white;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.puzzle-piece.empty {
+    background: transparent;
+    border: 2px dashed #ccc;
+    cursor: default;
+}
+
+.puzzle-piece:hover:not(.empty) {
+    background: #3a59ad;
+    transform: scale(0.95);
+}
+
+.controls {
+    margin-top: 20px;
+}
+
+.btn {
+    padding: 12px 25px;
+    margin: 0 10px;
+    font-size: 1rem;
+    background: #4a69bd;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+.btn:hover {
+    background: #3a59ad;
+}
+
+/* 推箱子游戏样式 */
+.sokoban-container {
+    text-align: center;
+    max-width: 500px;
+    margin: 20px auto;
+}
+
+.sokoban-board {
+    display: grid;
+    grid-template-columns: repeat(8, 1fr);
+    gap: 3px;
+    width: 350px;
+    height: 350px;
+    margin: 20px auto;
+    background: #8fbc8f;
+    padding: 10px;
+    border-radius: 10px;
+}
+
+.cell {
+    background: #f0f0f0;
+    border: 1px solid #ccc;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.8rem;
+}
+
+.wall {
+    background: #696969;
+    color: white;
+}
+
+.floor {
+    background: #f0f0f0;
+}
+
+.player {
+    background: #4a69bd;
+    color: white;
+    border-radius: 50%;
+}
+
+.box {
+    background: #daa520;
+    color: white;
+}
+
+.target {
+    background: #ffcccb;
+    position: relative;
+}
+
+.box-on-target {
+    background: #32cd32;
+    color: white;
+}
+
+/* 响应式设计 */
+@media (max-width: 768px) {
+    .container {
+        padding: 15px;
+    }
+
+    header h1 {
+        font-size: 2rem;
+    }
+
+    .game-grid {
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 20px;
+    }
+
+    .tic-tac-toe-cell {
+        width: 70px;
+        height: 70px;
+        font-size: 2rem;
+    }
+
+    .memory-grid {
+        grid-template-columns: repeat(3, 1fr);
+    }
+
+    .memory-card {
+        font-size: 2rem;
+    }
+
+    .puzzle-board {
+        width: 300px;
+        height: 300px;
+    }
+
+    .puzzle-piece {
+        font-size: 1.5rem;
+    }
+
+    .sokoban-board {
+        width: 300px;
+        height: 300px;
+    }
+
+    .cell {
+        font-size: 1.5rem;
+    }
+
+    .number-display {
+        font-size: 3rem;
+    }
+
+    .answer-btn {
+        padding: 15px;
+        font-size: 1.1rem;
+    }
+
+    .color-display {
+        width: 200px;
+        height: 200px;
+    }
+
+    .color-choice {
+        padding: 15px;
+    }
+}

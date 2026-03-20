@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>纸牌接龙游戏</title>
+    <link rel="stylesheet" href="../../css/style.css">
+    <style>
+        .solitaire-container {
+            text-align: center;
+            max-width: 800px;
+            margin: 20px auto;
+        }
+
+        .game-area {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .top-row {
+            display: flex;
+            justify-content: space-between;
+            width: 100%;
+            margin-bottom: 20px;
+        }
+
+        .foundation-piles {
+            display: flex;
+            gap: 10px;
+        }
+
+        .stock-waste {
+            display: flex;
+            gap: 10px;
+        }
+
+        .tableau {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            width: 100%;
+        }
+
+        .pile {
+            width: 70px;
+            height: 100px;
+            border: 2px dashed #8b4513;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            background-color: rgba(255, 255, 255, 0.2);
+        }
+
+        .card {
+            width: 66px;
+            height: 96px;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: absolute;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 14px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.3);
+            user-select: none;
+        }
+
+        .red-card {
+            background-color: #fff;
+            color: #d63031;
+            border: 1px solid #ddd;
+        }
+
+        .black-card {
+            background-color: #fff;
+            color: #2d3436;
+            border: 1px solid #ddd;
+        }
+
+        .back-card {
+            background: linear-gradient(45deg, #74b9ff, #0984e3);
+            color: #fff;
+        }
+
+        .controls {
+            margin-top: 20px;
+        }
+
+        .btn {
+            padding: 12px 25px;
+            margin: 0 10px;
+            font-size: 1rem;
+            background: #4a69bd;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        .btn:hover {
+            background: #3a59ad;
+        }
+
+        .back-button {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            padding: 10px 15px;
+            background: #6c757d;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .back-button:hover {
+            background: #5a6268;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <a href="../.." class="back-button">← 返回首页</a>
+
+        <h2>🃏 纸牌接龙游戏 🃏</h2>
+        <p>将所有牌按花色从A到K排列到右上角！</p>
+
+        <div class="solitaire-container">
+            <div class="game-area">
+                <div class="top-row">
+                    <div class="stock-waste">
+                        <div class="pile" id="stock-pile">
+                            <div class="card back-card" id="stock-card">_deck</div>
+                        </div>
+                        <div class="pile" id="waste-pile"></div>
+                    </div>
+                    <div class="foundation-piles">
+                        <div class="pile" id="foundation-0"></div>
+                        <div class="pile" id="foundation-1"></div>
+                        <div class="pile" id="foundation-2"></div>
+                        <div class="pile" id="foundation-3"></div>
+                    </div>
+                </div>
+                <div class="tableau">
+                    <div class="pile" id="tableau-0"></div>
+                    <div class="pile" id="tableau-1"></div>
+                    <div class="pile" id="tableau-2"></div>
+                    <div class="pile" id="tableau-3"></div>
+                    <div class="pile" id="tableau-4"></div>
+                    <div class="pile" id="tableau-5"></div>
+                    <div class="pile" id="tableau-6"></div>
+                </div>
+            </div>
+
+            <div class="controls">
+                <button class="btn" onclick="newGame()">新游戏</button>
+                <button class="btn" onclick="dealCard()">发牌</button>
+            </div>
+        </div>
+
+        <p>点击牌堆发牌，拖拽纸牌到合适位置</p>
+    </div>
+
+    <script>
+        // 简化版纸牌接龙游戏
+        document.addEventListener('DOMContentLoaded', function() {
+            // 纸牌数据结构
+            const SUITS = ['♠', '♥', '♦', '♣'];
+            const RANKS = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
+
+            // 游戏状态
+            let stock = []; // 剩余牌堆
+            let waste = []; // 废牌堆
+            let foundations = [[], [], [], []]; // 四个花色的基础堆
+            let tableau = [[], [], [], [], [], [], []]; // 七个列排
+            let selectedCard = null;
+            let selectedPile = null;
+
+            // 初始化游戏
+            function initGame() {
+                // 创建一副牌
+                const deck = [];
+                for (let suit of SUITS) {
+                    for (let rank of RANKS) {
+                        deck.push({
+                            suit: suit,
+                            rank: rank,
+                            faceUp: false, // 初始背面朝上
+                            id: suit + rank
+                        });
+                    }
+                }
+
+                // 洗牌
+                shuffleDeck(deck);
+
+                // 发牌到列排
+                let cardIndex = 0;
+                for (let col = 0; col < 7; col++) {
+                    for (let row = 0; row <= col; row++) {
+                        const card = deck[cardIndex++];
+                        if (row === col) {
+                            card.faceUp = true; // 最底下的牌正面朝上
+                        }
+                        tableau[col].push(card);
+                    }
+                }
+
+                // 剩余的牌放入库存
+                stock = deck.slice(cardIndex);
+
+                // 渲染游戏
+                renderGame();
+            }
+
+            // 洗牌函数
+            function shuffleDeck(deck) {
+                for (let i = deck.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [deck[i], deck[j]] = [deck[j], deck[i]];
+                }
+            }
+
+            // 渲染游戏
+            function renderGame() {
+                // 清空所有区域
+                for (let i = 0; i < 7; i++) {
+                    const pile = document.getElementById(`tableau-${i}`);
+                    pile.innerHTML = '';
+
+                    tableau[i].forEach((card, idx) => {
+                        const cardEl = document.createElement('div');
+                        cardEl.className = `card ${isRedSuit(card.suit) ? 'red-card' : 'black-card'}`;
+                        cardEl.textContent = `${card.rank}${card.suit}`;
+                        cardEl.dataset.card = card.id;
+                        cardEl.dataset.pile = `tableau-${i}`;
+                        cardEl.dataset.index = idx;
+
+                        // 设置垂直偏移以显示堆叠效果
+                        cardEl.style.top = `${idx * 20}px`;
+
+                        if (!card.faceUp) {
+                            cardEl.classList.remove(isRedSuit(card.suit) ? 'red-card' : 'black-card');
+                            cardEl.classList.add('back-card');
+                            cardEl.textContent = '';
+                        }
+
+                        cardEl.onclick = () => selectCard(card, `tableau-${i}`, idx);
+                        pile.appendChild(cardEl);
+                    });
+                }
+
+                // 渲染库存
+                const stockPile = document.getElementById('stock-pile');
+                stockPile.innerHTML = '';
+
+                if (stock.length > 0) {
+                    const stockCard = document.createElement('div');
+                    stockCard.className = 'card back-card';
+                    stockCard.id = 'stock-card';
+                    stockCard.textContent = stock.length;
+                    stockCard.onclick = dealCard;
+                    stockPile.appendChild(stockCard);
+                }
+
+                // 渲染废牌堆
+                const wastePile = document.getElementById('waste-pile');
+                wastePile.innerHTML = '';
+
+                if (waste.length > 0) {
+                    const topCard = waste[waste.length - 1];
+                    const cardEl = document.createElement('div');
+                    cardEl.className = `card ${isRedSuit(topCard.suit) ? 'red-card' : 'black-card'}`;
+                    cardEl.textContent = `${topCard.rank}${topCard.suit}`;
+                    cardEl.dataset.card = topCard.id;
+                    cardEl.dataset.pile = 'waste';
+                    cardEl.onclick = () => selectCard(topCard, 'waste', waste.length - 1);
+                    wastePile.appendChild(cardEl);
+                }
+
+                // 渲染基础堆
+                for (let i = 0; i < 4; i++) {
+                    const foundationPile = document.getElementById(`foundation-${i}`);
+                    foundationPile.innerHTML = '';
+
+                    if (foundations[i].length > 0) {
+                        const topCard = foundations[i][foundations[i].length - 1];
+                        const cardEl = document.createElement('div');
+                        cardEl.className = `card ${isRedSuit(topCard.suit) ? 'red-card' : 'black-card'}`;
+                        cardEl.textContent = `${topCard.rank}${topCard.suit}`;
+                        cardEl.dataset.card = topCard.id;
+                        cardEl.dataset.pile = `foundation-${i}`;
+                        foundationPile.appendChild(cardEl);
+                    }
+                }
+            }
+
+            // 判断是否为红桃或方块
+            function isRedSuit(suit) {
+                return suit === '♥' || suit === '♦';
+            }
+
+            // 发牌
+            function dealCard() {
+                if (stock.length > 0) {
+                    const card = stock.pop();
+                    card.faceUp = true;
+                    waste.push(card);
+                } else if (waste.length > 0) {
+                    // 如果库存为空，将废牌堆倒回库存（背面朝上）
+                    while (waste.length > 0) {
+                        const card = waste.pop();
+                        card.faceUp = false;
+                        stock.push(card);
+                    }
+                }
+                renderGame();
+            }
+
+            // 选择纸牌
+            function selectCard(card, pileId, index) {
+                // 简化实现：这里只是展示纸牌选中的效果
+                alert(`选中了 ${card.rank}${card.suit}\n来自 ${pileId}`);
+            }
+
+            // 新游戏
+            function newGame() {
+                stock = [];
+                waste = [];
+                foundations = [[], [], [], []];
+                tableau = [[], [], [], [], [], [], []];
+                initGame();
+            }
+
+            // 初始化游戏
+            initGame();
+        });
+    </script>
+</body>
+</html>

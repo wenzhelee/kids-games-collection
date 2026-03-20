@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>数字配对游戏</title>
+    <link rel="stylesheet" href="../../css/style.css">
+</head>
+<body>
+    <div class="container">
+        <h2>🔢 数字配对游戏 🔢</h2>
+        <p>解决数学问题，选择正确的答案！</p>
+
+        <div id="score">得分: 0</div>
+        <div class="number-display" id="problem">?</div>
+
+        <div class="answer-buttons">
+            <button class="answer-btn"></button>
+            <button class="answer-btn"></button>
+            <button class="answer-btn"></button>
+            <button class="answer-btn"></button>
+        </div>
+    </div>
+
+    <script src="../../js/main.js"></script>
+    <script>
+        // 初始化数字配对游戏
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeNumberMatch();
+        });
+    </script>
+</body>
+</html>

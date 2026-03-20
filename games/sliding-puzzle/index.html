@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>华容道游戏</title>
+    <link rel="stylesheet" href="../../css/style.css">
+    <style>
+        .sliding-puzzle-container {
+            text-align: center;
+            max-width: 500px;
+            margin: 20px auto;
+        }
+
+        .puzzle-board {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 5px;
+            width: 300px;
+            height: 300px;
+            margin: 20px auto;
+            background: #f0f0f0;
+            padding: 10px;
+            border-radius: 10px;
+        }
+
+        .puzzle-piece {
+            background: #4a69bd;
+            border: 2px solid #fff;
+            border-radius: 5px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: white;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .puzzle-piece.empty {
+            background: transparent;
+            border: 2px dashed #ccc;
+            cursor: default;
+        }
+
+        .puzzle-piece:hover:not(.empty) {
+            background: #3a59ad;
+            transform: scale(0.95);
+        }
+
+        .controls {
+            margin-top: 20px;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            margin: 0 10px;
+            font-size: 1rem;
+            background: #4a69bd;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        .btn:hover {
+            background: #3a59ad;
+        }
+
+        .back-button {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            padding: 10px 15px;
+            background: #6c757d;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .back-button:hover {
+            background: #5a6268;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <a href="../.." class="back-button">← 返回首页</a>
+
+        <h2>🧩 华容道游戏 🧩</h2>
+        <p>移动方块，将曹操（曹）移到出口！</p>
+
+        <div class="sliding-puzzle-container">
+            <div class="puzzle-board" id="puzzle-board"></div>
+
+            <div class="controls">
+                <button class="btn" onclick="shufflePuzzle()">重新洗牌</button>
+                <button class="btn" onclick="solvePuzzle()">提示</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 华容道游戏实现
+        document.addEventListener('DOMContentLoaded', function() {
+            // 游戏布局 - 4x4网格
+            // '曹操'用'曹'表示(2x2)，'关羽'等用单个字符表示
+            let board = [
+                '曹', '曹', '关', '赵',
+                '曹', '曹', '马', '黄',
+                '诸', '张', '张', '黄',
+                '诸', '孙', '孙', ' '
+            ];
+
+            let emptyPos = 15; // 空位初始位置
+
+            // 初始化游戏
+            initGame();
+
+            function initGame() {
+                renderBoard();
+            }
+
+            function renderBoard() {
+                const boardElement = document.getElementById('puzzle-board');
+                boardElement.innerHTML = '';
+
+                for (let i = 0; i < 16; i++) {
+                    const piece = document.createElement('div');
+                    piece.className = 'puzzle-piece';
+
+                    if (board[i] === ' ') {
+                        piece.classList.add('empty');
+                        piece.textContent = '';
+                    } else {
+                        piece.textContent = board[i];
+                    }
+
+                    // 根据字符判断大小
+                    if (board[i] === '曹') {
+                        // 曹操是2x2的，特殊处理
+                        if (i % 4 === 0 && i <= 8) { // 左上角
+                            piece.style.gridColumn = 'span 2';
+                            piece.style.gridRow = 'span 2';
+                        } else if (i % 4 === 1 && i <= 7) { // 右上角
+                            continue; // 这个位置不需要渲染，因为被左上角占据
+                        } else if (i % 4 === 2 && i <= 9) { // 左下角
+                            continue; // 这个位置不需要渲染，因为被左上角占据
+                        } else if (i % 4 === 3 && i <= 8) { // 右下角
+                            continue; // 这个位置不需要渲染，因为被左上角占据
+                        } else {
+                            piece.style.gridColumn = 'span 1';
+                            piece.style.gridRow = 'span 1';
+                        }
+                    } else {
+                        piece.style.gridColumn = 'span 1';
+                        piece.style.gridRow = 'span 1';
+                    }
+
+                    piece.dataset.index = i;
+
+                    if (board[i] !== ' ') {
+                        piece.addEventListener('click', () => movePiece(i));
+                    }
+
+                    boardElement.appendChild(piece);
+                }
+            }
+
+            function movePiece(fromPos) {
+                // 检查是否可移动
+                if (isAdjacent(fromPos, emptyPos)) {
+                    // 交换位置
+                    [board[fromPos], board[emptyPos]] = [board[emptyPos], board[fromPos]];
+                    emptyPos = fromPos;
+
+                    // 检查胜利条件
+                    if (checkWin()) {
+                        setTimeout(() => {
+                            alert('恭喜你！成功解救了曹操！');
+                        }, 300);
+                    }
+
+                    renderBoard();
+                }
+            }
+
+            function isAdjacent(pos1, pos2) {
+                const row1 = Math.floor(pos1 / 4);
+                const col1 = pos1 % 4;
+                const row2 = Math.floor(pos2 / 4);
+                const col2 = pos2 % 4;
+
+                return (
+                    (Math.abs(row1 - row2) === 1 && col1 === col2) ||
+                    (Math.abs(col1 - col2) === 1 && row1 === row2)
+                );
+            }
+
+            function checkWin() {
+                // 检查曹操是否到达右下角（出口）
+                return board[14] === '曹' && board[15] === '曹' &&
+                       board[10] === '曹' && board[11] === '曹';
+            }
+
+            function shufflePuzzle() {
+                // 简单打乱算法
+                for (let i = 0; i < 100; i++) {
+                    const emptyNeighbors = getEmptyNeighbors();
+                    if (emptyNeighbors.length > 0) {
+                        const randomNeighbor = emptyNeighbors[Math.floor(Math.random() * emptyNeighbors.length)];
+                        [board[emptyPos], board[randomNeighbor]] = [board[randomNeighbor], board[emptyPos]];
+                        emptyPos = randomNeighbor;
+                    }
+                }
+                renderBoard();
+            }
+
+            function getEmptyNeighbors() {
+                const neighbors = [];
+                const row = Math.floor(emptyPos / 4);
+                const col = emptyPos % 4;
+
+                if (row > 0) neighbors.push(emptyPos - 4); // 上
+                if (row < 3) neighbors.push(emptyPos + 4); // 下
+                if (col > 0) neighbors.push(emptyPos - 1); // 左
+                if (col < 3) neighbors.push(emptyPos + 1); // 右
+
+                return neighbors;
+            }
+
+            function solvePuzzle() {
+                alert('提示：将曹操移动到最下面中间的位置即可通关！');
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>打砖块游戏</title>
+    <link rel="stylesheet" href="../../css/style.css">
+    <style>
+        .brick-breaker-container {
+            text-align: center;
+            max-width: 500px;
+            margin: 20px auto;
+        }
+
+        canvas {
+            background: #ecf0f1;
+            border: 2px solid #34495e;
+            border-radius: 5px;
+            display: block;
+            margin: 20px auto;
+        }
+
+        .controls {
+            margin-top: 20px;
+        }
+
+        .btn {
+            padding: 12px 25px;
+            margin: 0 10px;
+            font-size: 1rem;
+            background: #4a69bd;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        .btn:hover {
+            background: #3a59ad;
+        }
+
+        .score-display {
+            font-size: 1.5rem;
+            margin: 10px 0;
+            color: #2c3e50;
+        }
+
+        .back-button {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            padding: 10px 15px;
+            background: #6c757d;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .back-button:hover {
+            background: #5a6268;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <a href="../.." class="back-button">← 返回首页</a>
+
+        <h2>🔨 打砖块游戏 🔨</h2>
+        <p>移动挡板，反弹球击碎所有砖块！</p>
+
+        <div class="brick-breaker-container">
+            <div class="score-display">得分: <span id="score">0</span> | 生命: <span id="lives">3</span></div>
+            <canvas id="gameCanvas" width="400" height="500"></canvas>
+
+            <div class="controls">
+                <button class="btn" onclick="startGame()">开始游戏</button>
+                <button class="btn" onclick="pauseGame()">暂停</button>
+            </div>
+        </div>
+
+        <p>使用 ← → 方向键或鼠标移动挡板</p>
+    </div>
+
+    <script>
+        // 打砖块游戏实现
+        document.addEventListener('DOMContentLoaded', function() {
+            const canvas = document.getElementById('gameCanvas');
+            const ctx = canvas.getContext('2d');
+            const scoreElement = document.getElementById('score');
+            const livesElement = document.getElementById('lives');
+
+            // 游戏对象
+            const paddleHeight = 10;
+            const paddleWidth = 75;
+            let paddleX = (canvas.width - paddleWidth) / 2;
+
+            let ballRadius = 8;
+            let x = canvas.width / 2;
+            let y = canvas.height - 30;
+            let dx = 3;
+            let dy = -3;
+
+            const brickRowCount = 5;
+            const brickColumnCount = 8;
+            const brickWidth = 45;
+            const brickHeight = 20;
+            const brickPadding = 10;
+            const brickOffsetTop = 30;
+            const brickOffsetLeft = 30;
+
+            let score = 0;
+            let lives = 3;
+            let gameRunning = false;
+            let animationId;
+
+            // 创建砖块数组
+            let bricks = [];
+            for (let c = 0; c < brickColumnCount; c++) {
+                bricks[c] = [];
+                for (let r = 0; r < brickRowCount; r++) {
+                    bricks[c][r] = { x: 0, y: 0, status: 1 };
+                }
+            }
+
+            // 鼠标控制
+            function mouseMoveHandler(e) {
+                const relativeX = e.clientX - canvas.getBoundingClientRect().left;
+                if (relativeX > 0 && relativeX < canvas.width) {
+                    paddleX = relativeX - paddleWidth / 2;
+                }
+            }
+
+            // 键盘控制
+            function keyDownHandler(e) {
+                if (e.key === 'Right' || e.key === 'ArrowRight') {
+                    paddleX += 20;
+                    if (paddleX + paddleWidth > canvas.width) {
+                        paddleX = canvas.width - paddleWidth;
+                    }
+                } else if (e.key === 'Left' || e.key === 'ArrowLeft') {
+                    paddleX -= 20;
+                    if (paddleX < 0) {
+                        paddleX = 0;
+                    }
+                }
+            }
+
+            function collisionDetection() {
+                for (let c = 0; c < brickColumnCount; c++) {
+                    for (let r = 0; r < brickRowCount; r++) {
+                        const brick = bricks[c][r];
+                        if (brick.status === 1) {
+                            if (
+                                x > brick.x &&
+                                x < brick.x + brickWidth &&
+                                y > brick.y &&
+                                y < brick.y + brickHeight
+                            ) {
+                                dy = -dy;
+                                brick.status = 0;
+                                score += 10;
+                                scoreElement.textContent = score;
+
+                                // 检查是否赢了
+                                if (score === brickRowCount * brickColumnCount * 10) {
+                                    alert('恭喜你！你赢了!');
+                                    document.location.reload();
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            function drawBall() {
+                ctx.beginPath();
+                ctx.arc(x, y, ballRadius, 0, Math.PI * 2);
+                ctx.fillStyle = '#e74c3c';
+                ctx.fill();
+                ctx.closePath();
+            }
+
+            function drawPaddle() {
+                ctx.beginPath();
+                ctx.rect(paddleX, canvas.height - paddleHeight, paddleWidth, paddleHeight);
+                ctx.fillStyle = '#3498db';
+                ctx.fill();
+                ctx.closePath();
+            }
+
+            function drawBricks() {
+                for (let c = 0; c < brickColumnCount; c++) {
+                    for (let r = 0; r < brickRowCount; r++) {
+                        if (bricks[c][r].status === 1) {
+                            const brickX = c * (brickWidth + brickPadding) + brickOffsetLeft;
+                            const brickY = r * (brickHeight + brickPadding) + brickOffsetTop;
+                            bricks[c][r].x = brickX;
+                            bricks[c][r].y = brickY;
+
+                            ctx.beginPath();
+                            ctx.rect(brickX, brickY, brickWidth, brickHeight);
+
+                            // 根据行数设置不同颜色
+                            const colors = ['#e74c3c', '#f1c40f', '#2ecc71', '#9b59b6', '#3498db'];
+                            ctx.fillStyle = colors[r % colors.length];
+                            ctx.fill();
+                            ctx.closePath();
+                        }
+                    }
+                }
+            }
+
+            function drawScore() {
+                ctx.font = '16px Arial';
+                ctx.fillStyle = '#000';
+                ctx.fillText('得分: ' + score, 8, 20);
+            }
+
+            function drawLives() {
+                ctx.font = '16px Arial';
+                ctx.fillStyle = '#000';
+                ctx.fillText('生命: ' + lives, canvas.width - 65, 20);
+            }
+
+            function draw() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                drawBricks();
+                drawBall();
+                drawPaddle();
+                drawScore();
+                drawLives();
+                collisionDetection();
+
+                // 球碰到左右墙壁反弹
+                if (x + dx > canvas.width - ballRadius || x + dx < ballRadius) {
+                    dx = -dx;
+                }
+
+                // 球碰到顶部反弹
+                if (y + dy < ballRadius) {
+                    dy = -dy;
+                }
+                // 球掉到底部
+                else if (y + dy > canvas.height - ballRadius) {
+                    // 检查是否击中挡板
+                    if (x > paddleX && x < paddleX + paddleWidth) {
+                        // 根据击中挡板的位置改变球的方向
+                        dy = -dy;
+                        const hitPosition = (x - paddleX) / paddleWidth;
+                        dx = 5 * (hitPosition - 0.5); // 根据击中位置改变水平速度
+                    } else {
+                        lives--;
+                        livesElement.textContent = lives;
+
+                        if (lives === 0) {
+                            alert('游戏结束！你的最终得分: ' + score);
+                            document.location.reload();
+                        } else {
+                            // 重置球的位置
+                            x = canvas.width / 2;
+                            y = canvas.height - 30;
+                            dx = 3 * (Math.random() > 0.5 ? 1 : -1);
+                            dy = -3;
+                            paddleX = (canvas.width - paddleWidth) / 2;
+                        }
+                    }
+                }
+
+                x += dx;
+                y += dy;
+            }
+
+            function gameLoop() {
+                draw();
+                if (gameRunning) {
+                    animationId = requestAnimationFrame(gameLoop);
+                }
+            }
+
+            function startGame() {
+                if (gameRunning) return;
+
+                gameRunning = true;
+                cancelAnimationFrame(animationId);
+                gameLoop();
+            }
+
+            function pauseGame() {
+                gameRunning = false;
+                cancelAnimationFrame(animationId);
+                alert('游戏已暂停');
+            }
+
+            function resetGame() {
+                // 重置游戏状态
+                score = 0;
+                lives = 3;
+                scoreElement.textContent = score;
+                livesElement.textContent = lives;
+
+                x = canvas.width / 2;
+                y = canvas.height - 30;
+                dx = 3;
+                dy = -3;
+                paddleX = (canvas.width - paddleWidth) / 2;
+
+                // 重置砖块
+                for (let c = 0; c < brickColumnCount; c++) {
+                    for (let r = 0; r < brickRowCount; r++) {
+                        bricks[c][r].status = 1;
+                    }
+                }
+
+                // 重新开始游戏
+                startGame();
+            }
+
+            // 事件监听
+            document.addEventListener('mousemove', mouseMoveHandler);
+            document.addEventListener('keydown', keyDownHandler);
+
+            // 初始化游戏
+            drawBricks();
+            draw();
+        });
+    </script>
+</body>
+</html>

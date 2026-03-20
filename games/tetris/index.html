@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <title>俄罗斯方块游戏</title>
+    <link rel="stylesheet" href="../../css/style.css">
+    <link rel="stylesheet" href="../../css/ipad.css">
+    <style>
+        .tetris-container {
+            text-align: center;
+            max-width: 600px;
+            margin: 20px auto;
+            padding: 20px;
+        }
+
+        canvas {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            border: 3px solid #4a69bd;
+            border-radius: 10px;
+            display: block;
+            margin: 20px auto;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .controls {
+            margin-top: 25px;
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 15px 30px;
+            font-size: 18px;
+            background: linear-gradient(135deg, #4a69bd 0%, #3a59ad 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            min-width: 120px;
+            touch-action: manipulation;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(74, 105, 189, 0.4);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .stats {
+            display: flex;
+            justify-content: space-around;
+            font-size: 20px;
+            margin: 15px 0;
+            padding: 15px;
+            background: rgba(74, 105, 189, 0.1);
+            border-radius: 10px;
+        }
+
+        .back-button {
+            position: fixed;
+            top: 15px;
+            left: 15px;
+            padding: 12px 20px;
+            background: linear-gradient(135deg, #6c757d 0%, #5a6268 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+            font-size: 16px;
+            z-index: 1000;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+            transition: transform 0.2s;
+        }
+
+        .back-button:hover {
+            transform: scale(1.05);
+            background: linear-gradient(135deg, #5a6268 0%, #4a5158 100%);
+        }
+
+        h2 {
+            font-size: 32px;
+            margin-top: 60px;
+            margin-bottom: 10px;
+        }
+
+        p {
+            font-size: 18px;
+            color: #666;
+        }
+
+        /* iPad 横屏优化 */
+        @media (orientation: landscape) and (max-height: 500px) {
+            h2 {
+                font-size: 24px;
+                margin-top: 50px;
+            }
+
+            .stats {
+                font-size: 16px;
+                padding: 10px;
+            }
+
+            .btn {
+                padding: 12px 20px;
+                font-size: 16px;
+                min-width: 100px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <a href="../.." class="back-button">← 返回首页</a>
+
+        <h2>🧱 俄罗斯方块游戏 🧱</h2>
+        <p>旋转和移动方块，填满整行消除！</p>
+
+        <div class="tetris-container">
+            <div class="stats">
+                <div>得分：<span id="score">0</span></div>
+                <div>等级：<span id="level">1</span></div>
+                <div>消除：<span id="lines">0</span></div>
+            </div>
+
+            <canvas id="tetris" width="300" height="600"></canvas>
+
+            <div class="controls">
+                <button class="btn" onclick="startGame()">▶️ 开始</button>
+                <button class="btn" onclick="pauseGame()">⏸️ 暂停</button>
+                <button class="btn" onclick="resetGame()">🔄 重置</button>
+            </div>
+
+            <!-- iPad 触控按钮 -->
+            <div class="controls" style="margin-top: 20px;">
+                <button class="btn" onclick="moveLeft()" style="min-width: 80px;">⬅️ 左</button>
+                <button class="btn" onclick="rotate()" style="min-width: 80px;">🔄 转</button>
+                <button class="btn" onclick="moveRight()" style="min-width: 80px;">右 ➡️</button>
+            </div>
+            <div class="controls">
+                <button class="btn" onclick="moveDown()" style="min-width: 100px;">⬇️ 下</button>
+            </div>
+        </div>
+
+        <p style="margin-top: 20px;">💡 键盘：← → 移动，↑ 旋转，↓ 加速</p>
+    </div>
+
+    <script>

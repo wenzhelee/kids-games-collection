@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>推箱子游戏</title>
+    <link rel="stylesheet" href="../../css/style.css">
+    <style>
+        .sokoban-container {
+            text-align: center;
+            max-width: 500px;
+            margin: 20px auto;
+        }
+
+        .sokoban-board {
+            display: grid;
+            grid-template-columns: repeat(8, 1fr);
+            gap: 2px;
+            width: 320px;
+            height: 320px;
+            margin: 20px auto;
+            background: #8fbc8f;
+            padding: 10px;
+            border-radius: 10px;
+        }
+
+        .cell {
+            background: #f0f0f0;
+            border: 1px solid #ccc;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+
+        .wall {
+            background: #696969;
+            color: white;
+        }
+
+        .floor {
+            background: #f0f0f0;
+        }
+
+        .player {
+            background: #4a69bd;
+            color: white;
+            border-radius: 50%;
+        }
+
+        .box {
+            background: #daa520;
+            color: white;
+        }
+
+        .target {
+            background: #ffcccb;
+            position: relative;
+        }
+
+        .box-on-target {
+            background: #32cd32;
+            color: white;
+        }
+
+        .controls {
+            margin-top: 20px;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            margin: 0 10px;
+            font-size: 1rem;
+            background: #4a69bd;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        .btn:hover {
+            background: #3a59ad;
+        }
+
+        .back-button {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            padding: 10px 15px;
+            background: #6c757d;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .back-button:hover {
+            background: #5a6268;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <a href="../.." class="back-button">← 返回首页</a>
+
+        <h2>📦 推箱子游戏 📦</h2>
+        <p>移动工人（工人）推动箱子（📦）到目标点（🎯）!</p>
+
+        <div class="sokoban-container">
+            <div class="sokoban-board" id="sokoban-board"></div>
+
+            <div class="controls">
+                <button class="btn" onclick="resetLevel()">重新开始</button>
+                <button class="btn" onclick="showInstructions()">说明</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 推箱子游戏实现
+        document.addEventListener('DOMContentLoaded', function() {
+            // 默认关卡地图
+            let levelMap = [
+                ['#', '#', '#', '#', '#', '#', '#', '#'],
+                ['#', ' ', ' ', ' ', ' ', ' ', ' ', '#'],
+                ['#', ' ', ' ', ' ', ' ', ' ', ' ', '#'],
+                ['#', ' ', ' ', ' ', ' ', ' ', ' ', '#'],
+                ['#', ' ', ' ', ' ', ' ', ' ', ' ', '#'],
+                ['#', ' ', ' ', ' ', ' ', ' ', ' ', '#'],
+                ['#', ' ', ' ', ' ', ' ', ' ', ' ', '#'],
+                ['#', '#', '#', '#', '#', '#', '#', '#']
+            ];
+
+            // 设置箱子、目标和玩家位置
+            levelMap[2][2] = '$'; // 箱子
+            levelMap[2][5] = '.'; // 目标
+            levelMap[3][3] = '@'; // 玩家
+            levelMap[4][5] = '.'; // 目标
+            levelMap[5][2] = '$'; // 箱子
+
+            let playerRow = 3;
+            let playerCol = 3;
+
+            // 初始化游戏
+            initGame();
+
+            function initGame() {
+                renderBoard();
+            }
+
+            function renderBoard() {
+                const boardElement = document.getElementById('sokoban-board');
+                boardElement.innerHTML = '';
+
+                for (let row = 0; row < levelMap.length; row++) {
+                    for (let col = 0; col < levelMap[row].length; col++) {
+                        const cell = document.createElement('div');
+                        cell.className = 'cell';
+
+                        const tile = levelMap[row][col];
+
+                        if (tile === '#') {
+                            cell.classList.add('wall');
+                            cell.textContent = '🧱';
+                        } else if (tile === ' ') {
+                            cell.classList.add('floor');
+                        } else if (tile === '.') {
+                            cell.classList.add('target');
+                            cell.textContent = '🎯';
+                        } else if (tile === '@') {
+                            cell.classList.add('player');
+                            cell.textContent = '👷';
+                        } else if (tile === '$') {
+                            cell.classList.add('box');
+                            cell.textContent = '📦';
+                        } else if (tile === '*') {
+                            cell.classList.add('box-on-target');
+                            cell.textContent = '📦';
+                        } else if (tile === '+') {
+                            cell.classList.add('player');
+                            cell.classList.add('target');
+                            cell.textContent = '👷';
+                        }
+
+                        cell.dataset.row = row;
+                        cell.dataset.col = col;
+
+                        boardElement.appendChild(cell);
+                    }
+                }
+            }
+
+            function movePlayer(dRow, dCol) {
+                const newRow = playerRow + dRow;
+                const newCol = playerCol + dCol;
+
+                if (levelMap[newRow][newCol] === '#') return; // 墙壁不能走
+
+                if (levelMap[newRow][newCol] === '$' || levelMap[newRow][newCol] === '*') {
+                    // 尝试推动箱子
+                    const boxNewRow = newRow + dRow;
+                    const boxNewCol = newCol + dCol;
+
+                    // 检查箱子前方是否有障碍
+                    if (levelMap[boxNewRow][boxNewCol] === '#' ||
+                        levelMap[boxNewRow][boxNewCol] === '$' ||
+                        levelMap[boxNewRow][boxNewCol] === '*') {
+                        return; // 无法推动箱子
+                    }
+
+                    // 更新箱子位置
+                    if (levelMap[boxNewRow][boxNewCol] === '.') {
+                        levelMap[boxNewRow][boxNewCol] = '*'; // 箱子在目标点
+                    } else {
+                        levelMap[boxNewRow][boxNewCol] = '$'; // 普通箱子
+                    }
+
+                    // 移除旧箱子位置
+                    if (levelMap[newRow][newCol] === '$') {
+                        levelMap[newRow][newCol] = ' ';
+                    } else if (levelMap[newRow][newCol] === '*') {
+                        levelMap[newRow][newCol] = '.';
+                    }
+                }
+
+                // 更新玩家位置
+                if (levelMap[playerRow][playerCol] === '@') {
+                    levelMap[playerRow][playerCol] = ' ';
+                } else if (levelMap[playerRow][playerCol] === '+') {
+                    levelMap[playerRow][playerCol] = '.'; // 原先是目标点
+                }
+
+                playerRow = newRow;
+                playerCol = newCol;
+
+                // 设置新玩家位置
+                if (levelMap[playerRow][playerCol] === '.') {
+                    levelMap[playerRow][playerCol] = '+'; // 玩家在目标点
+                } else {
+                    levelMap[playerRow][playerCol] = '@'; // 普通玩家位置
+                }
+
+                renderBoard();
+
+                // 检查胜利条件
+                if (checkWin()) {
+                    setTimeout(() => {
+                        alert('恭喜通关！所有箱子都放到目标位置了！');
+                    }, 300);
+                }
+            }
+
+            function checkWin() {
+                for (let row = 0; row < levelMap.length; row++) {
+                    for (let col = 0; col < levelMap[row].length; col++) {
+                        if (levelMap[row][col] === '.') {
+                            // 还有未放置箱子的目标点
+                            return false;
+                        }
+                    }
+                }
+                return true;
+            }
+
+            function resetLevel() {
+                // 重置地图
+                levelMap = [
+                    ['#', '#', '#', '#', '#', '#', '#', '#'],
+                    ['#', ' ', ' ', ' ', ' ', ' ', ' ', '#'],
+                    ['#', ' ', ' ', ' ', ' ', ' ', ' ', '#'],
+                    ['#', ' ', ' ', ' ', ' ', ' ', ' ', '#'],
+                    ['#', ' ', ' ', ' ', ' ', ' ', ' ', '#'],
+                    ['#', ' ', ' ', ' ', ' ', ' ', ' ', '#'],
+                    ['#', ' ', ' ', ' ', ' ', ' ', ' ', '#'],
+                    ['#', '#', '#', '#', '#', '#', '#', '#']
+                ];
+
+                // 重新设置箱子、目标和玩家位置
+                levelMap[2][2] = '$';
+                levelMap[2][5] = '.';
+                levelMap[3][3] = '@';
+                levelMap[4][5] = '.';
+                levelMap[5][2] = '$';
+
+                playerRow = 3;
+                playerCol = 3;
+
+                renderBoard();
+            }
+
+            function showInstructions() {
+                alert('游戏规则:\\n1. 使用方向键移动工人\\n2. 推动箱子到目标点(🎯)\\n3. 不能拉动箱子\\n4. 所有箱子都在目标点即通关');
+            }
+
+            // 键盘控制
+            document.addEventListener('keydown', function(e) {
+                switch(e.key) {
+                    case 'ArrowUp':
+                        movePlayer(-1, 0);
+                        break;
+                    case 'ArrowDown':
+                        movePlayer(1, 0);
+                        break;
+                    case 'ArrowLeft':
+                        movePlayer(0, -1);
+                        break;
+                    case 'ArrowRight':
+                        movePlayer(0, 1);
+                        break;
+                }
+            });
+        });
+    </script>
+</body>
+</html>
